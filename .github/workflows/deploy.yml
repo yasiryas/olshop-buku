@@ -48,3 +48,39 @@ jobs:
             docker compose exec -T -u www-data app php artisan optimize
             docker compose restart app
           '
+    notify:
+    needs: [test, deploy]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kirim ke Telegram
+        continue-on-error: true
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST_RESULT: ${{ needs.test.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$DEPLOY_RESULT" = "success" ]; then
+            STATUS="✅ Deploy berhasil"
+          elif [ "$TEST_RESULT" != "success" ]; then
+            STATUS="❌ Test gagal, deploy dibatalkan"
+          else
+            STATUS="❌ Deploy gagal"
+          fi
+
+          FIRST_LINE="${COMMIT_MSG%%$'\n'*}"
+
+          TEXT="$STATUS
+          Proyek: olshop-buku
+          Commit: ${FIRST_LINE}
+          Oleh: ${ACTOR}
+          Detail: ${RUN_URL}"
+
+          curl -fsS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=${TEXT}" \
+            --data-urlencode "disable_web_page_preview=true" > /dev/null
