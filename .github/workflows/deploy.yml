@@ -48,13 +48,13 @@ jobs:
             docker compose exec -T -u www-data app php artisan optimize
             docker compose restart app
           '
+
   notify:
     needs: [test, deploy]
     if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Kirim ke Telegram
-        continue-on-error: true
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -63,7 +63,15 @@ jobs:
           COMMIT_MSG: ${{ github.event.head_commit.message }}
           ACTOR: ${{ github.actor }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
         run: |
+          set -e
+
+          if [ -z "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
+            echo "ERROR: Telegram token atau Chat ID kosong!"
+            exit 1
+          fi
+
           if [ "$DEPLOY_RESULT" = "success" ]; then
             STATUS="✅ Deploy berhasil"
           elif [ "$TEST_RESULT" != "success" ]; then
@@ -80,7 +88,20 @@ jobs:
           Oleh: ${ACTOR}
           Detail: ${RUN_URL}"
 
-          curl -fsS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+          echo "Mengirim notifikasi Telegram..."
+
+          RESPONSE=$(curl --silent --show-error --fail-with-body \
+            -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${CHAT_ID}" \
             --data-urlencode "text=${TEXT}" \
-            --data-urlencode "disable_web_page_preview=true" > /dev/null
+            --data-urlencode "disable_web_page_preview=true")
+
+          echo "Respons Telegram:"
+          echo "$RESPONSE"
+
+          if ! echo "$RESPONSE" | jq -e '.ok == true' > /dev/null; then
+            echo "ERROR: Telegram gagal mengirim pesan!"
+            exit 1
+          fi
+
+          echo "SUCCESS: Notifikasi Telegram berhasil dikirim!"
