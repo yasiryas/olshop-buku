@@ -34,22 +34,30 @@
                     body: new FormData(form),
                     headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 }).then(async res => {
+                    let data = {};
+                    try {
+                        data = await res.json();
+                    } catch (e) {
+                        data = {};
+                    }
                     if (!res.ok && !res.redirected) {
-                        const data = await res.json().catch(() => ({}));
                         throw new Error(data.message || 'Gagal menghapus');
                     }
-                    const data = await res.json().catch(() => ({}));
                     this.$dispatch('close-modal', 'delete-article');
-                    this.$dispatch('show-toast', {
-                        message: data.message || 'Artikel berhasil dihapus.',
-                        type: 'success'
+                    this.$nextTick(() => {
+                        this.$dispatch('show-toast', {
+                            message: data.message || 'Artikel berhasil dihapus.',
+                            type: 'success'
+                        });
                     });
                     return this.refreshList(resultsId, listUrl);
                 }).catch(err => {
                     this.deleting = false;
-                    this.$dispatch('show-toast', {
-                        message: err.message || 'Gagal menghapus artikel.',
-                        type: 'error'
+                    this.$nextTick(() => {
+                        this.$dispatch('show-toast', {
+                            message: err.message || 'Gagal menghapus artikel.',
+                            type: 'error'
+                        });
                     });
                 });
             },

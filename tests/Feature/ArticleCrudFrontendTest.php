@@ -97,4 +97,25 @@ class ArticleCrudFrontendTest extends TestCase
 
         $this->assertNull(Article::find($article->id));
     }
+
+    public function test_artikel_yang_sudah_dihapus_tidak_bisa_diakses_tampilkan_404(): void
+    {
+        $penulis = User::where('email', 'penulis@mail.com')->firstOrFail();
+        $title = 'Artikel Hapus Frontend '.Str::random(6);
+
+        $article = Article::create([
+            'title' => $title,
+            'content' => 'Konten akan dihapus.',
+            'slug' => Str::slug($title),
+            'user_id' => $penulis->id,
+            'category_id' => Category::firstOrFail()->id,
+            'is_published' => true,
+        ]);
+
+        $this->actingAs($penulis)
+            ->delete(route('admin.articles.destroy', $article));
+
+        $this->get(route('front.article.details', $article->slug))
+            ->assertNotFound();
+    }
 }
