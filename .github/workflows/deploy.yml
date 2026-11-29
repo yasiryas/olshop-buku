@@ -21,3 +21,29 @@ jobs:
         env:
           DB_CONNECTION: sqlite
           DB_DATABASE: ':memory:'
+            deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-olshop
+      cancel-in-progress: false
+    steps:
+      - uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+      - name: Deploy
+        run: |
+          ssh -o StrictHostKeyChecking=no root@server1 '
+            set -e
+            cd /srv/apps/olshop-buku
+            git pull --ff-only origin main
+            docker compose exec -T app composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+            find bootstrap/cache -name "*.php" -delete
+            docker compose exec -T -u www-data app php artisan package:discover --ansi
+            docker compose exec -T -u www-data app php artisan migrate --force
+            docker compose exec -T -u www-data app php artisan optimize
+            docker compose restart app
+          '
