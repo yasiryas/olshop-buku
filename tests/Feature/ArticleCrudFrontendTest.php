@@ -74,4 +74,27 @@ class ArticleCrudFrontendTest extends TestCase
             ->assertOk()
             ->assertJsonFragment(['title' => $title]);
     }
+
+    public function test_penulis_menghapus_artikel_mengembalikan_json_sukses(): void
+    {
+        $penulis = User::where('email', 'penulis@mail.com')->firstOrFail();
+        $title = 'Artikel Hapus Penulis '.Str::random(6);
+
+        $article = Article::create([
+            'title' => $title,
+            'content' => 'Konten akan dihapus.',
+            'slug' => Str::slug($title),
+            'user_id' => $penulis->id,
+            'category_id' => Category::firstOrFail()->id,
+            'is_published' => true,
+        ]);
+
+        $response = $this->actingAs($penulis)
+            ->deleteJson(route('admin.articles.destroy', $article));
+
+        $response->assertOk()
+            ->assertJson(['message' => 'Artikel berhasil dihapus.']);
+
+        $this->assertNull(Article::find($article->id));
+    }
 }

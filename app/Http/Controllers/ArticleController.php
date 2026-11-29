@@ -138,7 +138,7 @@ class ArticleController extends Controller
             ->with('success', 'Artikel berhasil diperbarui.');
     }
 
-    public function destroy(Article $article)
+    public function destroy(Request $request, Article $article)
     {
         // Hapus gambar terkait jika ada
         if ($article->featured_image) {
@@ -146,6 +146,10 @@ class ArticleController extends Controller
         }
 
         $article->delete();
+
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['message' => 'Artikel berhasil dihapus.']);
+        }
 
         return redirect()
             ->route('admin.articles.index')

@@ -33,12 +33,24 @@
                     method: 'POST',
                     body: new FormData(form),
                     headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                }).then(res => {
-                    if (!res.ok && !res.redirected) throw new Error('Gagal menghapus');
+                }).then(async res => {
+                    if (!res.ok && !res.redirected) {
+                        const data = await res.json().catch(() => ({}));
+                        throw new Error(data.message || 'Gagal menghapus');
+                    }
+                    const data = await res.json().catch(() => ({}));
                     this.$dispatch('close-modal', 'delete-article');
+                    this.$dispatch('show-toast', {
+                        message: data.message || 'Artikel berhasil dihapus.',
+                        type: 'success'
+                    });
                     return this.refreshList(resultsId, listUrl);
-                }).catch(() => {
+                }).catch(err => {
                     this.deleting = false;
+                    this.$dispatch('show-toast', {
+                        message: err.message || 'Gagal menghapus artikel.',
+                        type: 'error'
+                    });
                 });
             },
             refreshList(resultsId, listUrl) {
