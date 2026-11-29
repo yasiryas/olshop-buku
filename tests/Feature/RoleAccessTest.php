@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Article;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -43,5 +44,16 @@ class RoleAccessTest extends TestCase
         $this->actingAs($penulis)->get('/product_transactions')->assertForbidden();
         $this->actingAs($admin)->get('/product_transactions')->assertOk();
         $this->actingAs($owner)->get('/product_transactions')->assertOk();
+    }
+
+    public function test_penulis_dashboard_links_article_title_to_detail_page(): void
+    {
+        $penulis = User::where('email', 'penulis@mail.com')->firstOrFail();
+        $article = Article::where('user_id', $penulis->id)->firstOrFail();
+
+        $this->actingAs($penulis)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('href="'.route('front.article.details', $article->slug).'"', false);
     }
 }

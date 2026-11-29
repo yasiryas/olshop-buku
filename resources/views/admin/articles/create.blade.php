@@ -48,6 +48,13 @@
                             <x-input-error :messages="$errors->get('category_id')" class="mt-2" />
                         </div>
 
+                        <div class="mt-4 flex items-center gap-2">
+                            <input type="checkbox" name="is_published" id="is_published" value="1"
+                                {{ old('is_published', true) ? 'checked' : '' }}
+                                class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                            <x-input-label for="is_published" :value="__('Terbitkan artikel')" />
+                        </div>
+
                         <!--Content-->
                         <div class="mt-4">
                             <x-input-label for="content" :value="__('Konten')" />

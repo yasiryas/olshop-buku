@@ -1,6 +1,6 @@
 @if ($inactiveCount > 0)
     <div class="bg-yellow-50 border border-yellow-300 text-yellow-800 px-4 py-3 rounded-lg mb-4 text-sm">
-        <i class="fas fa-exclamation-triangle mr-2"></i>{{ $inactiveCount }} akun staff sedang dinonaktifkan.
+        <i class="fa-solid fa-triangle-exclamation mr-2" aria-hidden="true"></i>{{ $inactiveCount }} akun staff sedang dinonaktifkan.
     </div>
 @endif
 
@@ -22,7 +22,7 @@
                 <x-ui.pill as="button" type="button"
                     :color="$user->is_active ? 'btn-pill-danger' : 'btn-pill-success'"
                     @click="openToggle({{ \Illuminate\Support\Js::from(['id' => $user->id, 'name' => $user->name, 'url' => route('admin.staff.toggle', $user), 'is_active' => (bool) $user->is_active]) }})">
-                    <i :class="{{ $user->is_active ? "'fa-ban'" : "'fa-circle-check'" }}" class="fas text-xs"></i>
+                    <i :class="{{ $user->is_active ? "'fa-ban'" : "'fa-circle-check'" }}" class="fa-solid text-xs" aria-hidden="true"></i>
                     {{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                 </x-ui.pill>
             </td>
