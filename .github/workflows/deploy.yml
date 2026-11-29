@@ -48,3 +48,6 @@ jobs:
             docker compose exec -T -u www-data app php artisan optimize
             docker compose restart app
           '
+      - name: Debug Tailscale identity
+        run: |
+          tailscale status --json | jq '{HostName: .Self.HostName, Tags: .Self.Tags}'
