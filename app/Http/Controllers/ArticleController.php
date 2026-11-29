@@ -65,8 +65,10 @@ class ArticleController extends Controller
             'content' => 'required|string',
             'featured_image' => 'nullable|image|mimes:jpg,jpeg,png|max:4096',
             'category_id' => 'required|exists:categories,id',
+            'is_published' => 'nullable|boolean',
         ]);
 
+        $this->applyPublication($validated, $request);
         $validated['slug'] = Str::slug($validated['title']).'-'.Str::random(5);
 
         if ($request->hasFile('featured_image')) {
@@ -76,7 +78,7 @@ class ArticleController extends Controller
 
         $validated['user_id'] = auth()->id();
 
-        Article::create($validated);
+        $article = Article::create($validated);
 
         foreach (User::role('penulis')->get() as $penulis) {
             $penulis->notify(new ArticleCreatedNotification($article));
@@ -101,7 +103,10 @@ class ArticleController extends Controller
             'content' => 'required|string',
             'featured_image' => 'nullable|image|mimes:jpg,jpeg,png|max:4096',
             'category_id' => 'required|exists:categories,id',
+            'is_published' => 'nullable|boolean',
         ]);
+
+        $this->applyPublication($validated, $request);
 
         // Update slug hanya jika judul berubah
         if ($article->title != $validated['title']) {
@@ -145,5 +150,11 @@ class ArticleController extends Controller
         return redirect()
             ->route('admin.articles.index')
             ->with('success', 'Artikel berhasil dihapus.');
+    }
+
+    private function applyPublication(array &$validated, Request $request): void
+    {
+        $validated['is_published'] = $request->boolean('is_published');
+        $validated['published_at'] = $validated['is_published'] ? now() : null;
     }
 }

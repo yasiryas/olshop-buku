@@ -423,7 +423,7 @@
                     </x-slot:footer>
                     @forelse ($articles ?? [] as $article)
                         <tr>
-                            <td class="cell"><span class="font-medium text-gray-900">{{ $article->title }}</span></td>
+                            <td class="cell"><a class="font-medium text-gray-900 hover:text-indigo-700 hover:underline" href="{{ route('front.article.details', $article->slug) }}">{{ $article->title }}</a></td>
                             <td class="cell cell-soft">{{ $article->category->name ?? 'N/A' }}</td>
                             <td class="cell cell-soft">{{ $article->created_at->idShort() }}</td>
                         </tr>
