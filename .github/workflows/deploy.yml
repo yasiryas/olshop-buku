@@ -48,7 +48,7 @@ jobs:
             docker compose exec -T -u www-data app php artisan optimize
             docker compose restart app
           '
-    notify:
+  notify:
     needs: [test, deploy]
     if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
