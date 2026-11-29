@@ -35,6 +35,9 @@ jobs:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
+      - name: Debug Tailscale identity
+        run: |
+          sudo tailscale status --json | jq '{HostName: .Self.HostName, Tags: .Self.Tags}'
       - name: Deploy
         run: |
           ssh -o StrictHostKeyChecking=no root@server1 '
@@ -48,6 +51,3 @@ jobs:
             docker compose exec -T -u www-data app php artisan optimize
             docker compose restart app
           '
-      - name: Debug Tailscale identity
-        run: |
-          tailscale status --json | jq '{HostName: .Self.HostName, Tags: .Self.Tags}'
