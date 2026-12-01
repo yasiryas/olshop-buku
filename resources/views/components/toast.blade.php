@@ -57,14 +57,14 @@
         const data = JSON.parse(document.getElementById('toast-data').textContent);
         if (data.message) fire(data.message, data.type, data.link);
     "
-    @show-toast.window="fire($event.detail.message, $event.detail.type, $event.detail.link)"
+    x-on:show-toast.window="fire($event.detail.message, $event.detail.type, $event.detail.link)"
     x-show="show"
     x-cloak
     x-transition.opacity.duration.300ms
     :class="wrapClass"
     class="fixed top-5 right-5 z-[999] w-[calc(100vw-2.5rem)] max-w-sm flex items-start gap-3 px-4 py-3 rounded-lg shadow-lg overflow-hidden"
-    role="status">
-    <i class="fas mt-0.5" :class="icon"></i>
+    role="status" aria-live="polite" aria-atomic="true">
+    <i class="fas mt-0.5" :class="icon" aria-hidden="true"></i>
     <div class="flex-1 min-w-0">
         <p class="text-sm font-semibold leading-snug break-words" x-text="message"></p>
         <a x-show="link" :href="link" target="_blank" x-cloak
@@ -72,8 +72,8 @@
             <i class="fab fa-whatsapp"></i> Kirim WA
         </a>
     </div>
-    <button type="button" @click="show = false" aria-label="Tutup" class="shrink-0 opacity-70 hover:opacity-100 transition">
-        <i class="fas fa-xmark"></i>
+    <button type="button" @click="show = false" aria-label="Tutup" class="shrink-0 opacity-70 hover:opacity-100 transition rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80">
+        <i class="fas fa-xmark" aria-hidden="true"></i>
     </button>
     <div x-ref="progress" class="absolute bottom-0 left-0 h-[3px] bg-white opacity-70"></div>
 </div>

@@ -97,15 +97,17 @@
                     tidak dapat dibatalkan.</p>
                 <div class="flex justify-end gap-3">
                     <button type="button" @click="$dispatch('close-modal', 'delete-article')"
-                        class="px-3 py-1.5 bg-gray-300 hover:bg-gray-400 rounded-full">
+                        class="px-3 py-1.5 bg-gray-300 hover:bg-gray-400 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-1">
                         Batal
                     </button>
                     <form method="POST" :action="`/admin/articles/${deleteId}`"
                         @submit.prevent="submitDelete($el, 'results-articles', '{{ route('admin.articles.index') }}')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-full">
-                            Hapus
+                        <button type="submit" :disabled="deleting" x-bind:class="deleting ? 'opacity-60 cursor-not-allowed' : ''"
+                            class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1">
+                            <i class="fas fa-spinner fa-spin mr-1" x-show="deleting" x-cloak aria-hidden="true"></i>
+                            <span x-text="deleting ? 'Menghapus…' : 'Hapus'"></span>
                         </button>
                     </form>
                 </div>
