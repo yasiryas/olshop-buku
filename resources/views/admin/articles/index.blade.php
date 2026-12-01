@@ -44,13 +44,13 @@
                         throw new Error(data.message || 'Gagal menghapus');
                     }
                     this.$dispatch('close-modal', 'delete-article');
+                    await this.refreshList(resultsId, listUrl);
                     this.$nextTick(() => {
                         this.$dispatch('show-toast', {
                             message: data.message || 'Artikel berhasil dihapus.',
                             type: 'success'
                         });
                     });
-                    return this.refreshList(resultsId, listUrl);
                 }).catch(err => {
                     this.deleting = false;
                     this.$nextTick(() => {

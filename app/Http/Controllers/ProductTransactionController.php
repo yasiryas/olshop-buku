@@ -319,7 +319,7 @@ class ProductTransactionController extends Controller
     }
 
     /**
-     * Approve: pending -> processing (verifikasi pembayaran), stok keluar.
+     * Approve: pending -> processing (verifikasi pembayaran). Stok sudah direservasi saat checkout.
      */
     public function approve(Request $request, ProductTransaction $productTransaction)
     {
@@ -349,18 +349,7 @@ class ProductTransactionController extends Controller
             }
 
             $productIds = $transaction->transactionDetails->pluck('product_id')->all();
-            $products = Product::withStock()
-                ->lockForUpdate()
-                ->whereKey($productIds)
-                ->get()
-                ->keyBy('id');
-
-            foreach ($transaction->transactionDetails as $detail) {
-                $product = $products[$detail->product_id] ?? null;
-                if (!$product || $product->stock < $detail->qty) {
-                    throw new \Exception("Stok produk {$product?->name} tidak mencukupi!");
-                }
-            }
+            Product::whereKey($productIds)->lockForUpdate()->get();
 
             // Allow manual override of tax and insurance
             $taxAmount = $request->filled('tax_amount') ? (int) $request->tax_amount : $transaction->tax_amount;
@@ -387,7 +376,7 @@ class ProductTransactionController extends Controller
 
             return redirect()
                 ->route('product_transactions.show', $transaction->id)
-                ->with('success', 'Order di-approve & stok berhasil dikurangi.')
+                ->with('success', 'Pesanan disetujui dan sedang diproses.')
                 ->with('wa_link', WaNotifier::send($transaction->phone_number, $waMessage));
         } catch (\Exception $e) {
             DB::rollBack();

@@ -41,6 +41,7 @@ class ArticleController extends Controller
     public function editData(Article $article)
     {
         abort_unless(request()->expectsJson() || request()->ajax(), 404);
+        $this->authorizeArticle($article);
 
         return response()->json([
             'id' => $article->id,
@@ -91,6 +92,7 @@ class ArticleController extends Controller
 
     public function edit(Article $article)
     {
+        $this->authorizeArticle($article);
         $categories = Category::all();
 
         return view('admin.articles.edit', compact('article', 'categories'));
@@ -98,6 +100,7 @@ class ArticleController extends Controller
 
     public function update(Request $request, Article $article)
     {
+        $this->authorizeArticle($article);
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',
@@ -140,6 +143,8 @@ class ArticleController extends Controller
 
     public function destroy(Request $request, Article $article)
     {
+        $this->authorizeArticle($article);
+
         // Hapus gambar terkait jika ada
         if ($article->featured_image) {
             Storage::disk('public')->delete($article->featured_image);
@@ -154,6 +159,15 @@ class ArticleController extends Controller
         return redirect()
             ->route('admin.articles.index')
             ->with('success', 'Artikel berhasil dihapus.');
+    }
+
+    private function authorizeArticle(Article $article): void
+    {
+        $user = auth()->user();
+
+        if ($user?->hasRole('penulis') && $article->user_id !== $user->id) {
+            abort(403, 'Anda hanya dapat mengelola artikel milik Anda sendiri.');
+        }
     }
 
     private function applyPublication(array &$validated, Request $request): void

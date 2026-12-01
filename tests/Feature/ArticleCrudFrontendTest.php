@@ -118,4 +118,34 @@ class ArticleCrudFrontendTest extends TestCase
         $this->get(route('front.article.details', $article->slug))
             ->assertNotFound();
     }
+
+    public function test_penulis_tidak_bisa_mengelola_artikel_penulis_lain(): void
+    {
+        $penulis = User::where('email', 'penulis@mail.com')->firstOrFail();
+        $penulisLain = User::factory()->create();
+        $penulisLain->assignRole('penulis');
+
+        $article = Article::create([
+            'title' => 'Artikel Milik Lain',
+            'content' => 'Konten',
+            'slug' => 'artikel-milik-lain-'.Str::random(5),
+            'user_id' => $penulisLain->id,
+            'category_id' => Category::firstOrFail()->id,
+            'is_published' => true,
+        ]);
+
+        $this->actingAs($penulis)
+            ->put(route('admin.articles.update', $article), [
+                'title' => 'Diubah',
+                'content' => 'Konten',
+                'category_id' => $article->category_id,
+                'is_published' => 1,
+            ])->assertForbidden();
+
+        $this->actingAs($penulis)
+            ->deleteJson(route('admin.articles.destroy', $article))
+            ->assertForbidden();
+
+        $this->assertNotNull(Article::find($article->id));
+    }
 }

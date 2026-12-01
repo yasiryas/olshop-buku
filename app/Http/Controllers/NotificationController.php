@@ -49,7 +49,14 @@ class NotificationController extends Controller
 
     public function readAll(Request $request): JsonResponse
     {
-        $request->user()->unreadNotifications->markAsRead();
+        $user = $request->user();
+        $query = $user->unreadNotifications();
+
+        if ($user->hasRole('penulis')) {
+            $query->where('type', ArticleCreatedNotification::class);
+        }
+
+        $query->update(['read_at' => now()]);
 
         return response()->json(['success' => true]);
     }
